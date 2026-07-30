@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bet & Stock — ton brief quotidien : marchés boursiers et paris sportifs, avec suivi transparent de la performance.">
+  <title>Bet &amp; Stock — Le brief du matin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6f2ea'/%3E%3Crect x='6' y='10' width='20' height='12' rx='3' fill='none' stroke='%23211f1a' stroke-width='2'/%3E%3Ccircle cx='6' cy='16' r='3' fill='%23f6f2ea' stroke='%23211f1a' stroke-width='2'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23f6f2ea' stroke='%23211f1a' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Applique le thème sauvegardé avant le premier rendu (évite le flash)
+    try {
+      const t = JSON.parse(localStorage.getItem("bs_theme"));
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <!-- Pictogrammes SVG réutilisés dans toute la page -->
+  <svg aria-hidden="true" style="display:none">
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 5l7 7h-4v7h-6v-7H5z" fill="currentColor"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 19l-7-7h4V5h6v7h4z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M11 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M4 16.5l5.5-5.5 3.5 3.5L19.5 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 7.5h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4 10-10a2.1 2.1 0 0 1 3 3l-10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <p class="brand-eyebrow">Ton brief quotidien — marchés, paris &amp; IA</p>
+          <h1 class="brand-name">Bet <span class="amp">&amp;</span> Stock</h1>
+        </div>
+      </div>
+      <div class="edition">
+        <p class="edition-line">
+          <span id="edition-no">Édition nº —</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="edition-date">—</span>
+        </p>
+        <div class="edition-tools">
+          <span class="badge-demo" id="data-badge" title="Ces données sont un exemple.">Données de démonstration</span>
+          <button id="theme-btn" class="theme-btn" type="button" aria-live="polite">
+            <svg class="icon" width="18" height="18"><use href="#i-auto"/></svg>
+            <span id="theme-label">Auto</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Sections du dashboard">
+      <div class="tabs-inner" role="tablist">
+        <button class="tab" id="tab-today" role="tab" aria-selected="true" aria-controls="panel-today" type="button">Aujourd’hui</button>
+        <button class="tab" id="tab-perf" role="tab" aria-selected="false" aria-controls="panel-perf" tabindex="-1" type="button">Si j’avais tout suivi</button>
+        <button class="tab" id="tab-mine" role="tab" aria-selected="false" aria-controls="panel-mine" tabindex="-1" type="button">Mes trades &amp; paris</button>
+        <button class="tab" id="tab-ai" role="tab" aria-selected="false" aria-controls="panel-ai" tabindex="-1" type="button">Veille IA</button>
+        <button class="tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" type="button">Réglages</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ══════════ Onglet 1 : Aujourd'hui ══════════ -->
+    <section id="panel-today" class="panel" role="tabpanel" aria-labelledby="tab-today">
+      <div class="today-grid">
+        <article class="card brief-card">
+          <h2 class="section-title">Le monde en bref</h2>
+          <p id="brief-lead" class="brief-lead"></p>
+          <ul id="brief-bullets" class="brief-bullets"></ul>
+        </article>
+        <aside class="market-col" aria-label="Aperçu des marchés">
+          <h2 class="section-title">Les marchés ce matin</h2>
+          <div id="market-snapshot" class="market-tiles"></div>
+        </aside>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">À jouer aujourd’hui</h2>
+        <p class="section-sub">Tous les sports sont admissibles — MLB, UFC, soccer, peu importe — tant que la cote a de la value. Les jours sans occasion claire, cette section le dit : on ne force jamais un pick.</p>
+      </div>
+      <div id="tickets-today" class="tickets-grid"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Tes positions — quand vendre</h2>
+        <p class="section-sub">Chaque position ouverte a un plan de sortie : un stop (on vend si ça descend là), une cible (on vend si ça touche ça) et une échéance. Le verdict est réévalué chaque matin — quand il dit « vendre », on vend.</p>
+      </div>
+      <div id="positions" class="positions-grid"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Les garde-fous</h2>
+        <p class="section-sub">Ce n’est pas la sélection des paris qui ruine les parieurs, c’est l’indiscipline. Ces limites protègent la bankroll.</p>
+      </div>
+      <div class="guard-grid">
+        <article class="card" id="guard-week"></article>
+        <article class="card">
+          <h3 class="card-title">Règles de la maison</h3>
+          <ul class="rules-list">
+            <li>Jamais plus de 3 % de la bankroll sur un seul pari, peu importe la confiance.</li>
+            <li>Trois pertes de suite → pause de 24 heures, sans exception.</li>
+            <li>On ne « chasse » jamais une perte en doublant la mise suivante.</li>
+            <li>Un stock sans stop défini est un stock qu’on n’achète pas.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════ Onglet 2 : Si j'avais tout suivi ══════════ -->
+    <section id="panel-perf" class="panel" role="tabpanel" aria-labelledby="tab-perf" hidden>
+      <div class="filter-row" role="group" aria-label="Période affichée">
+        <span class="filter-label">Période</span>
+        <button class="filter-btn" data-range="7" type="button">7 jours</button>
+        <button class="filter-btn" data-range="30" type="button">30 jours</button>
+        <button class="filter-btn is-active" data-range="all" aria-pressed="true" type="button">Depuis le début</button>
+      </div>
+
+      <div id="kpi-row" class="kpi-row"></div>
+
+      <article class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h2 class="section-title">Gains cumulés si chaque reco avait été suivie</h2>
+            <p class="section-sub">Résultats réalisés, aux montants suggérés — mis à jour à chaque règlement.</p>
+          </div>
+          <div class="legend" aria-hidden="false">
+            <span class="legend-item"><span class="legend-key key-stocks"></span>Stocks</span>
+            <span class="legend-item"><span class="legend-key key-bets"></span>Paris</span>
+          </div>
+        </div>
+        <div id="perf-chart" class="chart-holder"></div>
+        <details class="table-view">
+          <summary>Voir les données en tableau</summary>
+          <div class="table-scroll"><table id="perf-table"></table></div>
+        </details>
+      </article>
+
+      <div class="history-grid">
+        <article class="card">
+          <h3 class="card-title">Paris — où sont les gains</h3>
+          <div class="table-scroll"><table id="seg-bets" class="data-table"></table></div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Stocks — par niveau de risque</h3>
+          <div class="table-scroll"><table id="seg-stocks" class="data-table"></table></div>
+        </article>
+      </div>
+
+      <div class="history-grid">
+        <article class="card">
+          <h3 class="card-title">Historique des recos — stocks</h3>
+          <div class="table-scroll"><table id="hist-stocks" class="data-table"></table></div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Historique des recos — paris</h3>
+          <div class="table-scroll"><table id="hist-bets" class="data-table"></table></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════ Onglet 3 : Mes trades & paris ══════════ -->
+    <section id="panel-mine" class="panel" role="tabpanel" aria-labelledby="tab-mine" hidden>
+      <div id="compare-row" class="kpi-row compare-row"></div>
+
+      <div class="mine-grid">
+        <article class="card">
+          <h3 class="card-title">Ajouter un trade</h3>
+          <form id="form-trade" class="entry-form" autocomplete="off">
+            <div class="form-row">
+              <label for="ft-date">Date</label>
+              <input id="ft-date" name="date" type="date" required>
+            </div>
+            <div class="form-row">
+              <label for="ft-ticker">Titre (ticker)</label>
+              <input id="ft-ticker" name="ticker" type="text" placeholder="Ex. : NVDA" required maxlength="10">
+            </div>
+            <div class="form-row two-col">
+              <div>
+                <label for="ft-amount">Montant investi ($)</label>
+                <input id="ft-amount" name="amount" type="number" min="1" step="0.01" required>
+              </div>
+              <div>
+                <label for="ft-entry">Prix d’entrée ($)</label>
+                <input id="ft-entry" name="entry_price" type="number" min="0.01" step="0.01" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="ft-exit">Prix de sortie ($) <span class="hint">— vide si la position est encore ouverte</span></label>
+              <input id="ft-exit" name="exit_price" type="number" min="0.01" step="0.01">
+            </div>
+            <div class="form-row">
+              <label for="ft-note">Note <span class="hint">— optionnel</span></label>
+              <input id="ft-note" name="note" type="text" placeholder="Ex. : suivi la reco du jour" maxlength="80">
+            </div>
+            <button class="btn-primary" type="submit">Enregistrer le trade</button>
+            <p id="trade-feedback" class="form-feedback" role="status"></p>
+          </form>
+          <h3 class="card-title table-title">Mes trades</h3>
+          <div class="table-scroll"><table id="my-trades" class="data-table"></table></div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Ajouter un pari</h3>
+          <form id="form-bet" class="entry-form" autocomplete="off">
+            <div class="form-row">
+              <label for="fb-date">Date</label>
+              <input id="fb-date" name="date" type="date" required>
+            </div>
+            <div class="form-row">
+              <label for="fb-event">Événement</label>
+              <input id="fb-event" name="event" type="text" placeholder="Ex. : Blue Jays @ Yankees" required maxlength="60">
+            </div>
+            <div class="form-row">
+              <label for="fb-selection">Sélection</label>
+              <input id="fb-selection" name="selection" type="text" placeholder="Ex. : Blue Jays gagnant" required maxlength="60">
+            </div>
+            <div class="form-row two-col">
+              <div>
+                <label for="fb-odds">Cote (décimale)</label>
+                <input id="fb-odds" name="odds" type="number" min="1.01" step="0.01" required>
+              </div>
+              <div>
+                <label for="fb-stake">Mise ($)</label>
+                <input id="fb-stake" name="stake" type="number" min="0.25" step="0.25" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="fb-status">Résultat</label>
+              <select id="fb-status" name="status">
+                <option value="pending">En attente</option>
+                <option value="gagnant">Gagné</option>
+                <option value="perdant">Perdu</option>
+                <option value="nul">Remboursé (nul)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="fb-note">Note <span class="hint">— optionnel</span></label>
+              <input id="fb-note" name="note" type="text" placeholder="Ex. : reco suivie, mise doublée" maxlength="80">
+            </div>
+            <button class="btn-primary" type="submit">Enregistrer le pari</button>
+            <p id="bet-feedback" class="form-feedback" role="status"></p>
+          </form>
+          <h3 class="card-title table-title">Mes paris</h3>
+          <div class="table-scroll"><table id="my-bets" class="data-table"></table></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════ Onglet 4 : Veille IA ══════════ -->
+    <section id="panel-ai" class="panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
+      <div class="today-grid">
+        <article class="card brief-card">
+          <h2 class="section-title">L’IA cette semaine</h2>
+          <p id="ai-lead" class="brief-lead"></p>
+          <div id="ai-sections"></div>
+        </article>
+        <aside class="market-col" aria-label="Sources à suivre">
+          <h2 class="section-title">À suivre</h2>
+          <div id="ai-sources" class="source-list"></div>
+        </aside>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Occasions pour DL Optimisation</h2>
+        <p class="section-sub">Ce qui, dans l’actualité, peut se transformer en offre concrète pour tes clients — systèmes personnalisés, automatisation, agents.</p>
+      </div>
+      <div id="ai-opps" class="opps-grid"></div>
+    </section>
+
+    <!-- ══════════ Onglet 5 : Réglages ══════════ -->
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="settings-grid">
+        <article class="card">
+          <h3 class="card-title">Bankrolls</h3>
+          <p class="card-sub">Les montants suggérés sur les tickets sont calculés à partir de ces enveloppes. Ne mets ici que de l’argent que tu peux te permettre de perdre.</p>
+          <form id="form-settings" class="entry-form">
+            <div class="form-row two-col">
+              <div>
+                <label for="fs-stocks">Bankroll stocks ($)</label>
+                <input id="fs-stocks" name="bankroll_stocks" type="number" min="0" step="10" required>
+              </div>
+              <div>
+                <label for="fs-bets">Bankroll paris ($)</label>
+                <input id="fs-bets" name="bankroll_bets" type="number" min="0" step="10" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="fs-limit">Limite de perte hebdo — paris ($) <span class="hint">— la semaine s’arrête si les pertes nettes l’atteignent</span></label>
+              <input id="fs-limit" name="weekly_loss_limit" type="number" min="0" step="5" required>
+            </div>
+            <button class="btn-primary" type="submit">Enregistrer</button>
+            <p id="settings-saved" class="form-feedback" role="status"></p>
+          </form>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Apparence</h3>
+          <div class="theme-choices" role="radiogroup" aria-label="Thème d’affichage">
+            <label class="theme-choice"><input type="radio" name="theme" value="auto"> <svg class="icon" width="16" height="16"><use href="#i-auto"/></svg> Auto (selon l’appareil)</label>
+            <label class="theme-choice"><input type="radio" name="theme" value="light"> <svg class="icon" width="16" height="16"><use href="#i-sun"/></svg> Clair</label>
+            <label class="theme-choice"><input type="radio" name="theme" value="dark"> <svg class="icon" width="16" height="16"><use href="#i-moon"/></svg> Sombre</label>
+          </div>
+        </article>
+
+        <article class="card status-card">
+          <h3 class="card-title"><svg class="icon" width="18" height="18"><use href="#i-info"/></svg> État des données</h3>
+          <p class="card-sub">Ce dashboard tourne pour l’instant avec des <strong>données de démonstration</strong>. Prochaines étapes prévues :</p>
+          <ul class="status-list">
+            <li><span class="status-dot done" aria-hidden="true"></span>Interface du dashboard</li>
+            <li><span class="status-dot done" aria-hidden="true"></span>Connexion à Supabase (base de données)</li>
+            <li><span class="status-dot todo" aria-hidden="true"></span>Agent de recherche qui rédige le brief chaque matin (marchés, paris et veille IA)</li>
+            <li><span class="status-dot todo" aria-hidden="true"></span>Mise à jour automatique des résultats (clôtures et matchs)</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" aria-label="Navigation principale (mobile)">
+    <button type="button" class="bnav-btn" data-tab="tab-today" aria-current="true">
+      <svg class="icon" width="22" height="22"><use href="#i-journal"/></svg><span>Brief</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="tab-perf">
+      <svg class="icon" width="22" height="22"><use href="#i-trend"/></svg><span>Suivi</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="tab-mine">
+      <svg class="icon" width="22" height="22"><use href="#i-pen"/></svg><span>Mes jeux</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="tab-ai">
+      <svg class="icon" width="22" height="22"><use href="#i-spark"/></svg><span>IA</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="tab-settings">
+      <svg class="icon" width="22" height="22"><use href="#i-gear"/></svg><span>Réglages</span>
+    </button>
+  </nav>
+
+  <footer class="site-footer">
+    <p>Rien ici n’est un conseil financier : ce sont des idées à étudier, jamais des certitudes. Investir comporte un risque de perte; les paris sportifs aussi.</p>
+    <p>Le jeu doit rester un jeu — besoin d’aide? <a href="https://www.jeu-aidereference.qc.ca/" rel="noopener">Jeu : aide et référence</a>, 1 800 461-0140.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

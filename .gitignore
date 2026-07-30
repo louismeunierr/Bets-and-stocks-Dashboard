@@ -1,0 +1,6 @@
+# Artéfacts de test / travail
+.playwright-mcp/
+*.png
+
+# Page de comparaison de design (exercice ponctuel, hors produit)
+design-ideas.html
