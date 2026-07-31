@@ -98,18 +98,22 @@ const Api = (() => {
       get("settings?select=*&id=eq.1"),
     ]);
 
-    if (!briefs.length) throw new Error("Aucun brief dans la base");
-    const b = briefs[0];
+    // Base encore vide (avant le premier passage de l'agent) : état d'attente propre.
+    const localToday = () =>
+      new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+    const b = briefs[0] || null;
     const s = settingsRows[0];
 
     return {
-      meta: { generated_at: b.created_at, edition: b.edition, demo: true },
-      brief: {
-        date: b.date,
-        lead: b.lead,
-        bullets: b.bullets || [],
-        market_snapshot: b.market_snapshot || [],
-      },
+      meta: { generated_at: b ? b.created_at : null, edition: b ? b.edition : 0, demo: false },
+      brief: b
+        ? {
+            date: b.date,
+            lead: b.lead,
+            bullets: b.bullets || [],
+            market_snapshot: b.market_snapshot || [],
+          }
+        : { date: localToday(), lead: "", bullets: [], market_snapshot: [] },
       ai_brief: aiBriefs[0]
         ? {
             date: aiBriefs[0].date,
@@ -118,7 +122,7 @@ const Api = (() => {
             opportunities: aiBriefs[0].opportunities || [],
             watch_sources: aiBriefs[0].watch_sources || [],
           }
-        : { date: b.date, lead: "", sections: [], opportunities: [], watch_sources: [] },
+        : { date: localToday(), lead: "", sections: [], opportunities: [], watch_sources: [] },
       stock_picks: stocks.map(coerceStock),
       bet_picks: bets.map(coerceBet),
       my_trades: myTrades.map(coerceTrade),

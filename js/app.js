@@ -86,9 +86,12 @@
     return d;
   };
 
-  /* Séries cumulées quotidiennes (réalisées) depuis le début */
+  /* Séries cumulées quotidiennes (réalisées) depuis la première reco */
   function buildCumulative() {
-    const start = parseDate("2026-06-01");
+    const dateStrs = [...DB.stock_picks.map((p) => p.date), ...DB.bet_picks.map((b) => b.date)];
+    const start = dateStrs.length
+      ? parseDate(dateStrs.reduce((a, b) => (a < b ? a : b)))
+      : parseDate(TODAY);
     const end = parseDate(TODAY);
     const dates = [];
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) dates.push(new Date(d));
@@ -177,7 +180,9 @@
 
   /* ---------- Masthead ---------- */
   function renderMasthead() {
-    document.getElementById("edition-no").textContent = `Édition nº ${DB.meta.edition}`;
+    document.getElementById("edition-no").textContent = DB.meta.edition
+      ? `Édition nº ${DB.meta.edition}`
+      : "Premier brief à venir";
     const d = parseDate(TODAY).toLocaleDateString("fr-CA", {
       weekday: "long", day: "numeric", month: "long", year: "numeric",
     });
@@ -186,7 +191,11 @@
 
   /* ---------- Onglet Aujourd'hui ---------- */
   function renderToday() {
-    document.getElementById("brief-lead").textContent = DB.brief.lead;
+    const waiting = !DB.brief.lead && !DB.brief.bullets.length;
+    document.getElementById("brief-lead").textContent = waiting
+      ? "Le premier brief n'est pas encore publié. L'agent passe chaque matin vers 7 h — le récap des marchés, les picks du jour et la veille IA apparaîtront ici."
+      : DB.brief.lead;
+    document.querySelector(".market-col").style.display = DB.brief.market_snapshot.length ? "" : "none";
 
     const ul = document.getElementById("brief-bullets");
     ul.textContent = "";
@@ -598,8 +607,9 @@
     hero.appendChild(div("label", "Gain total — recos suivies"));
     const hv = div(`value ${totalPnl >= 0 ? "pos" : "neg"}`, fmtMoney(totalPnl, { sign: true }));
     hero.appendChild(hv);
+    const sinceTxt = cumFull.dates[0].toLocaleDateString("fr-CA", { day: "numeric", month: "long" });
     hero.appendChild(div("sub", state.range === "all"
-      ? "Depuis le 1er juin, positions ouvertes incluses"
+      ? `Depuis le ${sinceTxt}, positions ouvertes incluses`
       : `Sur les ${state.range} derniers jours (réalisé)`));
     const sparkHolder = span("spark");
     hero.appendChild(sparkHolder);
@@ -1165,8 +1175,8 @@
   function updateSourceBadge() {
     const badge = document.getElementById("data-badge");
     if (state.remote) {
-      badge.textContent = "Démo · connecté à Supabase";
-      badge.title = "Les données viennent de ta base Supabase. Le contenu reste un exemple tant que l'agent du matin n'est pas branché.";
+      badge.textContent = "Connecté · Supabase";
+      badge.title = "Données en direct de ta base Supabase.";
     } else {
       badge.textContent = "Démo · hors ligne";
       badge.title = "Impossible de joindre Supabase — affichage des données locales d'exemple.";

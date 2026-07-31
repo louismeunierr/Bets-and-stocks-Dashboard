@@ -1,3 +1,6 @@
+# Secrets — jamais dans le repo
+.env
+
 # Artéfacts de test / travail
 .playwright-mcp/
 *.png
