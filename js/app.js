@@ -98,13 +98,13 @@
 
     const stocksByDay = new Map();
     DB.stock_picks.forEach((p) => {
-      if (p.status === "open") return;
+      if (p.status === "open" || p.is_backup) return;
       const k = p.settle_date;
       stocksByDay.set(k, (stocksByDay.get(k) || 0) + stockPnl(p));
     });
     const betsByDay = new Map();
     DB.bet_picks.forEach((b) => {
-      if (b.status === "pending") return;
+      if (b.status === "pending" || b.is_backup) return;
       betsByDay.set(b.date, (betsByDay.get(b.date) || 0) + betProfit(b));
     });
 
@@ -234,19 +234,38 @@
     const stocksToday = DB.stock_picks.filter((p) => p.date === TODAY);
     const betsToday = DB.bet_picks.filter((b) => b.date === TODAY);
 
-    if (!stocksToday.length && !betsToday.length) {
+    const mainStocks = stocksToday.filter((p) => !p.is_backup);
+    const mainBets = betsToday.filter((b) => !b.is_backup);
+    const backups = [
+      ...stocksToday.filter((p) => p.is_backup),
+      ...betsToday.filter((b) => b.is_backup),
+    ];
+
+    if (!mainStocks.length && !mainBets.length) {
       grid.appendChild(div("empty-note",
         "Aucune occasion assez claire aujourd'hui — on garde les munitions pour un meilleur jour."));
-      return;
+    } else {
+      mainStocks.forEach((p) => grid.appendChild(stockTicket(p)));
+      mainBets.forEach((b) => grid.appendChild(betTicket(b)));
     }
 
-    stocksToday.forEach((p) => grid.appendChild(stockTicket(p)));
-    betsToday.forEach((b) => grid.appendChild(betTicket(b)));
+    if (backups.length) {
+      const head = div("backup-head");
+      const title = document.createElement("h3");
+      title.className = "backup-title";
+      title.textContent = "Si tu veux absolument jouer";
+      head.appendChild(title);
+      head.appendChild(div("section-sub",
+        "Ces options ne passent pas la barre de value — mises réduites, exclues du bilan de performance. La meilleure décision reste souvent de passer ton tour."));
+      grid.appendChild(head);
+      backups.forEach((x) =>
+        grid.appendChild(x.ticker ? stockTicket(x) : betTicket(x)));
+    }
   }
 
-  function ticketShell(kindText, spineClass) {
+  function ticketShell(kindText, spineClass, isBackup) {
     const t = document.createElement("article");
-    t.className = `ticket ${spineClass}`;
+    t.className = `ticket ${spineClass}${isBackup ? " is-backup" : ""}`;
     const main = div("ticket-main");
     const head = div("ticket-head");
     head.appendChild(span("ticket-kind", kindText));
@@ -254,11 +273,20 @@
     return { t, main, head };
   }
 
+  function backupChip() {
+    const tag = span("chip risk-élevé");
+    tag.append("Pas une reco");
+    return tag;
+  }
+
   function stockTicket(p) {
-    const { t, main, head } = ticketShell("Ordre — Achat", "is-stock");
+    const { t, main, head } = ticketShell("Ordre — Achat", "is-stock", p.is_backup);
+    const chips = span("chip-group");
+    if (p.is_backup) chips.appendChild(backupChip());
     const risk = span(`chip risk-${p.risk}`);
     risk.append(`Risque ${p.risk}`);
-    head.appendChild(risk);
+    chips.appendChild(risk);
+    head.appendChild(chips);
     main.appendChild(head);
 
     const title = div("ticket-title");
@@ -305,8 +333,9 @@
   }
 
   function betTicket(b) {
-    const { t, main, head } = ticketShell(`Pari — ${b.sport}`, "is-bet");
+    const { t, main, head } = ticketShell(`Pari — ${b.sport}`, "is-bet", b.is_backup);
     const chips = span("chip-group");
+    if (b.is_backup) chips.appendChild(backupChip());
     const ev = betValue(b);
     if (ev !== null && ev > 0) {
       const vc = span("chip risk-faible");
@@ -411,7 +440,7 @@
   function renderPositions() {
     const grid = document.getElementById("positions");
     grid.textContent = "";
-    const open = DB.stock_picks.filter((p) => p.status === "open" && p.date !== TODAY);
+    const open = DB.stock_picks.filter((p) => !p.is_backup && p.status === "open" && p.date !== TODAY);
 
     if (!open.length) {
       grid.appendChild(div("empty-note", "Aucune position ouverte en ce moment."));
@@ -586,9 +615,9 @@
     const inRange = (dateStr) => !start || parseDate(dateStr) >= start;
 
     /* KPI — calculés sur la fenêtre affichée */
-    const settledStocks = DB.stock_picks.filter((p) => p.status !== "open" && inRange(p.settle_date));
-    const openStocks = DB.stock_picks.filter((p) => p.status === "open" && p.date !== TODAY);
-    const settledBets = DB.bet_picks.filter((b) => b.status !== "pending" && inRange(b.date));
+    const settledStocks = DB.stock_picks.filter((p) => !p.is_backup && p.status !== "open" && inRange(p.settle_date));
+    const openStocks = DB.stock_picks.filter((p) => !p.is_backup && p.status === "open" && p.date !== TODAY);
+    const settledBets = DB.bet_picks.filter((b) => !b.is_backup && b.status !== "pending" && inRange(b.date));
 
     const stocksRealized = settledStocks.reduce((s, p) => s + stockPnl(p), 0);
     const stocksLatent = state.range === "all" ? openStocks.reduce((s, p) => s + stockPnl(p), 0) : 0;
@@ -700,7 +729,7 @@
     segBets.appendChild(tableHead(["Sport", "Fiche", { t: "Profit", num: true }]));
     const bySport = new Map();
     DB.bet_picks
-      .filter((b) => b.status !== "pending" && inRange(b.date))
+      .filter((b) => !b.is_backup && b.status !== "pending" && inRange(b.date))
       .forEach((b) => {
         const s = bySport.get(b.sport) || { w: 0, l: 0, profit: 0 };
         if (b.status === "gagnant") s.w++;
@@ -727,7 +756,7 @@
     segStocks.appendChild(tableHead(["Risque", "Fiche", { t: "P&L réalisé", num: true }]));
     const byRisk = new Map([["faible", { w: 0, l: 0, pnl: 0 }], ["modéré", { w: 0, l: 0, pnl: 0 }], ["élevé", { w: 0, l: 0, pnl: 0 }]]);
     DB.stock_picks
-      .filter((p) => p.status !== "open" && inRange(p.settle_date))
+      .filter((p) => !p.is_backup && p.status !== "open" && inRange(p.settle_date))
       .forEach((p) => {
         const r = byRisk.get(p.risk);
         if (!r) return;
@@ -761,7 +790,7 @@
         const tr = document.createElement("tr");
         tr.appendChild(tdText(fmtDateShort(p.date)));
         const tdT = document.createElement("td");
-        tdT.append(div("cell-main", p.ticker), div("cell-sub", p.name));
+        tdT.append(div("cell-main", p.ticker), div("cell-sub", p.is_backup ? `${p.name} · secours` : p.name));
         tr.appendChild(tdT);
         const exit = p.status === "open" ? p.current_price : p.exit_price;
         const tdRange = tdText(`${fmtMoney(p.entry_price)} → ${exit ? fmtMoney(exit) : "—"}`);
@@ -786,7 +815,7 @@
         const tr = document.createElement("tr");
         tr.appendChild(tdText(fmtDateShort(b.date)));
         const tdT = document.createElement("td");
-        tdT.append(div("cell-main", b.selection), div("cell-sub", `${b.sport} · ${b.event}`));
+        tdT.append(div("cell-main", b.selection), div("cell-sub", `${b.sport} · ${b.event}${b.is_backup ? " · secours" : ""}`));
         tr.appendChild(tdT);
         const tdO = document.createElement("td");
         tdO.className = "num";

@@ -714,6 +714,22 @@ main {
   grid-column: 1 / -1;
 }
 
+/* Picks « de secours » — hors bilan, clairement à part */
+.backup-head { grid-column: 1 / -1; margin-top: 10px; }
+.backup-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ticket.is-backup {
+  --spine: var(--ink-3);
+  border-style: dashed;
+  border-left-style: solid;
+  box-shadow: none;
+}
+.ticket.is-backup .ticket-stub { border-left-style: dashed; }
+
 /* ---------- Veille IA ---------- */
 .ai-section-title {
   font-size: 13px;
