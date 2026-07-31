@@ -55,6 +55,7 @@ const Api = (() => {
 
   const coerceStock = (r) => ({
     ...r,
+    prob_est: num(r.prob_est),
     entry_price: num(r.entry_price),
     stop_price: num(r.stop_price),
     target_price: num(r.target_price),

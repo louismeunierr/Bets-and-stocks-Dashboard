@@ -52,15 +52,15 @@
 
   /* ---------- Calculs ---------- */
   const stockAmount = (p) => (p.pct_bankroll / 100) * state.settings.bankroll_stocks;
-  const stockPnl = (p) => {
-    const amt = stockAmount(p);
-    if (p.status === "open") return p.current_price ? amt * (p.current_price / p.entry_price - 1) : 0;
-    return amt * (p.exit_price / p.entry_price - 1);
-  };
+  const isShort = (p) => p.direction === "vente";
+  /* P&L directionnel : un short gagne quand le cours baisse. */
   const stockPnlPct = (p) => {
     const ref = p.status === "open" ? p.current_price : p.exit_price;
-    return ref ? (ref / p.entry_price - 1) * 100 : 0;
+    if (!ref) return 0;
+    const move = (ref / p.entry_price - 1) * 100;
+    return isShort(p) ? -move : move;
   };
+  const stockPnl = (p) => stockAmount(p) * (stockPnlPct(p) / 100);
 
   /* Mise : ¼ Kelly si l'analyse fournit une probabilité estimée, sinon % fixe.
      Kelly = (p·cote − 1)/(cote − 1); on en prend le quart, plafonné à 3 %. */
@@ -242,11 +242,12 @@
       grid.appendChild(banner);
     }
 
-    const mainStocks = stocksToday.filter((p) => !p.is_backup);
-    const mainBets = betsToday.filter((b) => !b.is_backup);
+    const byProb = (a, b) => (b.prob_est || 0) - (a.prob_est || 0);
+    const mainStocks = stocksToday.filter((p) => !p.is_backup).sort(byProb);
+    const mainBets = betsToday.filter((b) => !b.is_backup).sort(byProb);
     const backups = [
-      ...stocksToday.filter((p) => p.is_backup),
-      ...betsToday.filter((b) => b.is_backup),
+      ...stocksToday.filter((p) => p.is_backup).sort(byProb),
+      ...betsToday.filter((b) => b.is_backup).sort(byProb),
     ];
 
     if (!mainStocks.length && !mainBets.length) {
@@ -288,9 +289,16 @@
   }
 
   function stockTicket(p) {
-    const { t, main, head } = ticketShell("Ordre — Achat", "is-stock", p.is_backup);
+    const { t, main, head } = ticketShell(
+      isShort(p) ? "Ordre — Vente à découvert" : "Ordre — Achat",
+      "is-stock", p.is_backup);
     const chips = span("chip-group");
     if (p.is_backup) chips.appendChild(backupChip());
+    if (p.prob_est) {
+      const prob = span("chip risk-faible");
+      prob.append(`Prob. cible ${Math.round(p.prob_est * 100)} %`);
+      chips.appendChild(prob);
+    }
     const risk = span(`chip risk-${p.risk}`);
     risk.append(`Risque ${p.risk}`);
     chips.appendChild(risk);
@@ -331,7 +339,7 @@
     );
     stub.appendChild(wrap);
     if (p.stop_price) {
-      const maxLoss = stockAmount(p) * (p.entry_price - p.stop_price) / p.entry_price;
+      const maxLoss = stockAmount(p) * Math.abs(p.entry_price - p.stop_price) / p.entry_price;
       const extra = div("stub-extra");
       extra.append("Risque max ≈ ", span("v v-loss", fmtMoney(maxLoss)));
       stub.appendChild(extra);
@@ -401,27 +409,30 @@
   /* ---------- Positions ouvertes : quand vendre ---------- */
   function positionVerdict(p) {
     const cur = p.current_price;
+    const short = isShort(p);
+    const stopHit = p.stop_price && (short ? cur >= p.stop_price : cur <= p.stop_price);
+    const targetHit = p.target_price && (short ? cur <= p.target_price : cur >= p.target_price);
     const deadline = parseDate(p.date);
     deadline.setDate(deadline.getDate() + p.horizon_days);
     const deadlineTxt = deadline.toLocaleDateString("fr-CA", { day: "numeric", month: "long" });
     const daysLeft = Math.round((deadline - parseDate(TODAY)) / 86400000);
 
-    if (p.stop_price && cur <= p.stop_price) {
+    if (stopHit) {
       return {
-        chip: "loss", label: "Vendre — stop touché",
-        text: `Le stop de ${fmtMoney(p.stop_price)} est touché : on vend aujourd'hui pour protéger le capital. Pas de négociation avec un stop.`,
+        chip: "loss", label: "Fermer — stop touché",
+        text: `Le stop de ${fmtMoney(p.stop_price)} est touché : on ferme la position aujourd'hui pour protéger le capital. Pas de négociation avec un stop.`,
       };
     }
-    if (p.target_price && cur >= p.target_price) {
+    if (targetHit) {
       return {
-        chip: "win", label: "Vendre — cible atteinte",
+        chip: "win", label: "Fermer — cible atteinte",
         text: `La cible de ${fmtMoney(p.target_price)} est atteinte : on encaisse le gain aujourd'hui.`,
       };
     }
     if (daysLeft <= 3) {
       return {
         chip: "warn", label: `Échéance dans ${Math.max(daysLeft, 0)} j`,
-        text: `L'horizon se termine le ${deadlineTxt} : on vend d'ici là, même sans stop ni cible touchés — une thèse qui n'a pas livré à temps est une thèse finie.`,
+        text: `L'horizon se termine le ${deadlineTxt} : on ferme d'ici là, même sans stop ni cible touchés — une thèse qui n'a pas livré à temps est une thèse finie.`,
       };
     }
     if (p.target_price && (cur - p.entry_price) / (p.target_price - p.entry_price) >= 0.8) {
@@ -462,7 +473,7 @@
       const v = positionVerdict(p);
       const head = div("pos-head");
       const idBlock = span();
-      idBlock.append(span("pos-ticker", p.ticker), span("ticket-name", p.name));
+      idBlock.append(span("pos-ticker", p.ticker), span("ticket-name", isShort(p) ? `${p.name} · short` : p.name));
       head.append(idBlock, verdictChip(v.chip, v.label));
       card.appendChild(head);
 
@@ -801,7 +812,8 @@
         const tr = document.createElement("tr");
         tr.appendChild(tdText(fmtDateShort(p.date)));
         const tdT = document.createElement("td");
-        tdT.append(div("cell-main", p.ticker), div("cell-sub", p.is_backup ? `${p.name} · secours` : p.name));
+        tdT.append(div("cell-main", p.ticker),
+          div("cell-sub", `${p.name}${isShort(p) ? " · short" : ""}${p.is_backup ? " · secours" : ""}`));
         tr.appendChild(tdT);
         const exit = p.status === "open" ? p.current_price : p.exit_price;
         const tdRange = tdText(`${fmtMoney(p.entry_price)} → ${exit ? fmtMoney(exit) : "—"}`);
