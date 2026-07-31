@@ -44,3 +44,5 @@ Modèle RLS assumé : contenu en lecture seule pour `anon` (l'agent écrira avec
 Direction « Wealthsimple » exigée par l'utilisateur (il a rejeté les styles futuristes « trop IA ») : crème/noir chaud, Source Serif 4 pour les titres, Hanken Grotesk pour le reste, un seul accent bleu. Tokens dans `css/styles.css` (`:root`, surchargés par `prefers-color-scheme: dark` et `[data-theme]`). Couleurs de séries des graphiques (`--c-stocks` bleu, `--c-bets` orange) : validées par le script dataviz `validate_palette.js` contre les surfaces des deux thèmes — revalider si on les change. Mobile ≤ 640 px : la barre `.bottomnav` (boutons `data-tab`) remplace les onglets du haut.
 
 `design-ideas.html` est un artéfact d'exploration abandonné, exclu de git.
+
+**Déploiement :** GitHub Pages sert `main` (repo `louismeunierr/Bets-and-stocks-Dashboard`). À chaque modification de CSS/JS, **incrémenter le paramètre `?v=` des balises `<link>`/`<script>` dans index.html** — sinon les navigateurs (téléphone surtout) servent l'ancienne version en cache.

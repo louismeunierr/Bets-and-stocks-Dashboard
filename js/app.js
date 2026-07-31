@@ -212,14 +212,26 @@
       ul.appendChild(li);
     });
 
+    /* change_pct peut arriver en nombre (1.7) ou en chaîne française (« +1,7 % ») */
+    const toPct = (v) => {
+      if (typeof v === "number" && Number.isFinite(v)) return v;
+      if (typeof v === "string") {
+        const n = Number(v.replace(/[%\s −]/g, "").replace(",", ".").replace("−", "-"));
+        return Number.isFinite(n) ? (v.includes("−") && n > 0 ? -n : n) : null;
+      }
+      return null;
+    };
     const snap = document.getElementById("market-snapshot");
     snap.textContent = "";
     DB.brief.market_snapshot.forEach((m) => {
       const tile = div("market-tile");
       tile.append(div("label", m.label), div("value", m.value));
-      const delta = span(`delta ${m.change_pct >= 0 ? "up" : "down"}`);
-      delta.append(icon(m.change_pct >= 0 ? "i-up" : "i-down"), `${fmtPct(m.change_pct)}`);
-      tile.appendChild(delta);
+      const pct = toPct(m.change_pct);
+      if (pct !== null) {
+        const delta = span(`delta ${pct >= 0 ? "up" : "down"}`);
+        delta.append(icon(pct >= 0 ? "i-up" : "i-down"), `${fmtPct(pct)}`);
+        tile.appendChild(delta);
+      }
       snap.appendChild(tile);
     });
 
