@@ -234,6 +234,14 @@
     const stocksToday = DB.stock_picks.filter((p) => p.date === TODAY);
     const betsToday = DB.bet_picks.filter((b) => b.date === TODAY);
 
+    const loss = weeklyLossState();
+    if (loss.ratio >= 1) {
+      const banner = div("warn-banner");
+      banner.append(icon("i-info", 16),
+        ` Limite de perte hebdo dépassée (${fmtMoney(loss.used, { decimals: 0 })} sur ${fmtMoney(loss.limit, { decimals: 0 })}). Les picks continuent — mais c'est exactement le moment où les mauvaises décisions se prennent. Prudence.`);
+      grid.appendChild(banner);
+    }
+
     const mainStocks = stocksToday.filter((p) => !p.is_backup);
     const mainBets = betsToday.filter((b) => !b.is_backup);
     const backups = [
@@ -495,21 +503,24 @@
   }
 
   /* ---------- Garde-fous ---------- */
-  function renderGuardrails() {
-    const card = document.getElementById("guard-week");
-    card.textContent = "";
-
+  function weeklyLossState() {
     const today = parseDate(TODAY);
     const monday = new Date(today);
     monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-
     const weekBets = DB.bet_picks.filter(
-      (b) => b.status !== "pending" && parseDate(b.date) >= monday,
+      (b) => !b.is_backup && b.status !== "pending" && parseDate(b.date) >= monday,
     );
     const net = weekBets.reduce((s, b) => s + betProfit(b), 0);
     const used = Math.max(0, -net);
     const limit = state.settings.weekly_loss_limit || 0;
-    const ratio = limit ? Math.min(1, used / limit) : 0;
+    return { net, used, limit, ratio: limit ? Math.min(1, used / limit) : 0 };
+  }
+
+  function renderGuardrails() {
+    const card = document.getElementById("guard-week");
+    card.textContent = "";
+
+    const { net, used, limit, ratio } = weeklyLossState();
 
     const h = document.createElement("h3");
     h.className = "card-title";
@@ -533,8 +544,8 @@
     card.appendChild(div("card-sub guard-status", used === 0
       ? `Semaine ${net > 0 ? "positive" : "neutre"} jusqu'ici (${fmtMoney(net, { sign: true })}) — limite intacte.`
       : ratio >= 1
-        ? "Limite atteinte : plus aucun pari cette semaine. On revient lundi."
-        : `Il reste ${fmtMoney(limit - used, { decimals: 0 })} de marge avant l'arrêt de la semaine.`));
+        ? "Limite dépassée. Les recos continuent, mais chaque mise de plus cette semaine sort de ton plan — c'est un avertissement, pas une interdiction."
+        : `Il reste ${fmtMoney(limit - used, { decimals: 0 })} de marge avant l'avertissement.`));
 
     const maxStake = state.settings.bankroll_bets * 0.03;
     card.appendChild(div("card-sub", `Mise maximale par pari : ${fmtMoney(maxStake, { decimals: 0 })} (3 % de la bankroll).`));

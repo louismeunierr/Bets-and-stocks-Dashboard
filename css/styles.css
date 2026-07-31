@@ -714,6 +714,17 @@ main {
   grid-column: 1 / -1;
 }
 
+.warn-banner {
+  grid-column: 1 / -1;
+  background: var(--loss-tint);
+  color: var(--loss-text);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.warn-banner .icon { vertical-align: -0.2em; margin-right: 4px; }
+
 /* Picks « de secours » — hors bilan, clairement à part */
 .backup-head { grid-column: 1 / -1; margin-top: 10px; }
 .backup-title {
