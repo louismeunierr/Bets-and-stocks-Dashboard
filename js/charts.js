@@ -72,12 +72,14 @@ const Charts = (() => {
       "aria-label": opts.ariaLabel || "Graphique de gains cumulés",
     });
 
-    /* grille horizontale (hairlines pleines) */
+    /* grille horizontale (pointillée, sauf la ligne zéro) */
     for (const t of ticks) {
-      svg.appendChild(el("line", {
+      const attrs = {
         x1: M.left, x2: M.left + iw, y1: y(t), y2: y(t),
         stroke: t === 0 ? zeroCol : gridCol, "stroke-width": 1,
-      }));
+      };
+      if (t !== 0) attrs["stroke-dasharray"] = "3 4";
+      svg.appendChild(el("line", attrs));
       const lbl = el("text", { x: M.left - 8, y: y(t) + 3.5, "text-anchor": "end", class: "axis-text" });
       lbl.textContent = format(t, true);
       svg.appendChild(lbl);
@@ -96,17 +98,29 @@ const Charts = (() => {
       svg.appendChild(lbl);
     }
 
-    /* tracés : ligne 2px, point final ≥8px avec anneau surface */
+    /* tracés : ligne 2px, point final ≥8px avec anneau surface.
+       dashedTail : dernier segment en tirets + point creux (part non réalisée). */
     series.forEach((s) => {
-      const d = s.values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+      const li = s.values.length - 1;
+      const tail = !!s.dashedTail && s.values.length >= 2;
+      const solidEnd = tail ? li - 1 : li;
+      let d = "";
+      for (let i = 0; i <= solidEnd; i++) d += `${i ? "L" : "M"}${x(i).toFixed(1)},${y(s.values[i]).toFixed(1)}`;
       svg.appendChild(el("path", {
         d, fill: "none", stroke: s.color, "stroke-width": 2,
         "stroke-linecap": "round", "stroke-linejoin": "round",
       }));
-      const li = s.values.length - 1;
+      if (tail) {
+        svg.appendChild(el("path", {
+          d: `M${x(li - 1).toFixed(1)},${y(s.values[li - 1]).toFixed(1)}L${x(li).toFixed(1)},${y(s.values[li]).toFixed(1)}`,
+          fill: "none", stroke: s.color, "stroke-width": 2,
+          "stroke-linecap": "round", "stroke-dasharray": "5 5",
+        }));
+      }
       svg.appendChild(el("circle", {
         cx: x(li), cy: y(s.values[li]), r: 4.5,
-        fill: s.color, stroke: surface, "stroke-width": 2,
+        fill: tail ? surface : s.color,
+        stroke: tail ? s.color : surface, "stroke-width": 2,
       }));
     });
 
@@ -186,6 +200,12 @@ const Charts = (() => {
         name.textContent = s.name;
         row.append(key, val, name);
         tooltip.appendChild(row);
+        if (s.tailNote && i === n - 1) {
+          const note = document.createElement("div");
+          note.className = "tt-note";
+          note.textContent = s.tailNote;
+          tooltip.appendChild(note);
+        }
       });
       tooltip.classList.add("visible");
 

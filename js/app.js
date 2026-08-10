@@ -23,7 +23,7 @@
 
   const state = {
     settings: { ...DB.settings, ...LS.get("bs_settings", {}) },
-    theme: LS.get("bs_theme", "auto"),
+    theme: LS.get("bs_theme", "dark"), // terminal sombre par défaut; « auto » suit l'OS
     myTrades: LS.get("bs_my_trades", []),
     myBets: LS.get("bs_my_bets", []),
     range: "all",
@@ -234,6 +234,33 @@
       }
       snap.appendChild(tile);
     });
+
+    /* Bandeau ticker : mêmes données que les tuiles, dupliquées pour une boucle continue */
+    const ticker = document.getElementById("ticker");
+    const track = document.getElementById("ticker-track");
+    track.textContent = "";
+    if (DB.brief.market_snapshot.length) {
+      const makeSet = () => {
+        const set = div("ticker-set");
+        DB.brief.market_snapshot.forEach((m) => {
+          const it = span("ticker-item");
+          it.append(span("t-label", m.label), span("t-val", m.value));
+          const pct = toPct(m.change_pct);
+          if (pct !== null) {
+            const delta = span(`delta ${pct >= 0 ? "up" : "down"}`);
+            delta.append(icon(pct >= 0 ? "i-up" : "i-down"), fmtPct(pct));
+            it.appendChild(delta);
+          }
+          set.appendChild(it);
+        });
+        return set;
+      };
+      track.append(makeSet(), makeSet());
+      track.style.setProperty("--ticker-dur", `${Math.max(30, DB.brief.market_snapshot.length * 7)}s`);
+      ticker.hidden = false;
+    } else {
+      ticker.hidden = true;
+    }
 
     renderTickets();
     renderPositions();
@@ -710,16 +737,26 @@
     k4.appendChild(div("sub", `${fmtMoney(betsProfit, { sign: true })} sur ${fmtMoney(staked, { decimals: 0 })} misés`));
     row.appendChild(k4);
 
-    /* Courbe */
+    /* Courbe — le dernier point stocks inclut le latent des positions ouvertes
+       (segment en tirets + point creux : pas encore encaissé) */
+    const stocksVals = [...cum.stocks];
+    const hasTail = stocksLatent !== 0 && stocksVals.length >= 2;
+    if (hasTail) stocksVals[stocksVals.length - 1] += stocksLatent;
     const holder = document.getElementById("perf-chart");
     Charts.lineChart(holder, {
       dates: cum.dates,
       series: [
-        { name: "Stocks", color: getComputedStyle(document.documentElement).getPropertyValue("--c-stocks").trim(), values: cum.stocks },
+        {
+          name: "Stocks",
+          color: getComputedStyle(document.documentElement).getPropertyValue("--c-stocks").trim(),
+          values: stocksVals,
+          dashedTail: hasTail,
+          tailNote: hasTail ? `dont latent ${fmtMoney(stocksLatent, { sign: true })}` : undefined,
+        },
         { name: "Paris", color: getComputedStyle(document.documentElement).getPropertyValue("--c-bets").trim(), values: cum.bets },
       ],
       format: (v, axis) => fmtMoney(v, { sign: !axis, decimals: 0 }),
-      ariaLabel: "Gains cumulés des recommandations, stocks et paris, en dollars",
+      ariaLabel: "Gains cumulés des recommandations, stocks et paris, en dollars — le dernier point stocks inclut le latent des positions ouvertes",
     });
 
     /* Tableau jumeau (hebdomadaire) */
@@ -1239,6 +1276,7 @@
   /* ---------- Démarrage ---------- */
   function updateSourceBadge() {
     const badge = document.getElementById("data-badge");
+    badge.classList.toggle("is-live", state.remote);
     if (state.remote) {
       badge.textContent = "Connecté · Supabase";
       badge.title = "Données en direct de ta base Supabase.";

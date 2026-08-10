@@ -43,83 +43,85 @@
 
   --font-display: "Source Serif 4", Georgia, serif;
   --font-body: "Hanken Grotesk", "Segoe UI", sans-serif;
-  --font-mono: "Hanken Grotesk", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
 
-  --radius: 16px;
-  --radius-sm: 12px;
+  --radius: 14px;
+  --radius-sm: 10px;
 }
 
+/* Sombre « terminal » : noir bleuté profond, accent électrique, données mono.
+   Palette de séries validée (bande L, CVD, contraste) sur --surface : #4287e2 / #c9781f. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #131311;
-    --surface: #1d1c19;
-    --surface-2: #262521;
-    --ink: #f2efe7;
-    --ink-2: #b6b2a5;
-    --ink-3: #8d897d;
-    --hairline: rgba(242, 239, 231, 0.12);
-    --grid: #2b2a26;
+    --page: #0a0d14;
+    --surface: #10151f;
+    --surface-2: #171e2c;
+    --ink: #e6ecf7;
+    --ink-2: #a5b0c4;
+    --ink-3: #7c88a1;
+    --hairline: rgba(230, 236, 247, 0.10);
+    --grid: #1b2231;
 
-    --accent: #97a9ff;
-    --accent-strong: #b3c0ff;
-    --accent-tint: rgba(151, 169, 255, 0.13);
+    --accent: #5b8cff;
+    --accent-strong: #82a5ff;
+    --accent-tint: rgba(91, 140, 255, 0.13);
 
-    --btn: #f2efe7;
-    --btn-ink: #211f1a;
-    --btn-hover: #dcd8cc;
+    --btn: #2e5bff;
+    --btn-ink: #f5f8ff;
+    --btn-hover: #4a71ff;
 
-    --c-stocks: #3987e5;
-    --c-bets: #d95926;
+    --c-stocks: #4287e2;
+    --c-bets: #c9781f;
 
-    --win: #0ca30c;
-    --win-text: #3dbb3d;
-    --win-tint: rgba(12, 163, 12, 0.15);
-    --loss: #d03b3b;
-    --loss-text: #e06767;
-    --loss-tint: rgba(224, 103, 103, 0.12);
-    --warn-text: #d9a441;
-    --warn-tint: rgba(217, 164, 65, 0.14);
-    --wait-tint: rgba(242, 239, 231, 0.08);
+    --win: #22c55e;
+    --win-text: #4ade80;
+    --win-tint: rgba(34, 197, 94, 0.13);
+    --loss: #ef4444;
+    --loss-text: #f87171;
+    --loss-tint: rgba(239, 68, 68, 0.12);
+    --warn-text: #fbbf24;
+    --warn-tint: rgba(251, 191, 36, 0.13);
+    --wait-tint: rgba(230, 236, 247, 0.08);
 
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 32px rgba(0, 0, 0, 0.35);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.45);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #131311;
-  --surface: #1d1c19;
-  --surface-2: #262521;
-  --ink: #f2efe7;
-  --ink-2: #b6b2a5;
-  --ink-3: #8d897d;
-  --hairline: rgba(242, 239, 231, 0.12);
-  --grid: #2b2a26;
+  --page: #0a0d14;
+  --surface: #10151f;
+  --surface-2: #171e2c;
+  --ink: #e6ecf7;
+  --ink-2: #a5b0c4;
+  --ink-3: #7c88a1;
+  --hairline: rgba(230, 236, 247, 0.10);
+  --grid: #1b2231;
 
-  --accent: #97a9ff;
-  --accent-strong: #b3c0ff;
-  --accent-tint: rgba(151, 169, 255, 0.13);
+  --accent: #5b8cff;
+  --accent-strong: #82a5ff;
+  --accent-tint: rgba(91, 140, 255, 0.13);
 
-  --btn: #f2efe7;
-  --btn-ink: #211f1a;
-  --btn-hover: #dcd8cc;
+  --btn: #2e5bff;
+  --btn-ink: #f5f8ff;
+  --btn-hover: #4a71ff;
 
-  --c-stocks: #3987e5;
-  --c-bets: #d95926;
+  --c-stocks: #4287e2;
+  --c-bets: #c9781f;
 
-  --win: #0ca30c;
-  --win-text: #3dbb3d;
-  --win-tint: rgba(12, 163, 12, 0.15);
-  --loss: #d03b3b;
-  --loss-text: #e06767;
-  --loss-tint: rgba(224, 103, 103, 0.12);
-  --warn-text: #d9a441;
-  --warn-tint: rgba(217, 164, 65, 0.14);
-  --wait-tint: rgba(242, 239, 231, 0.08);
+  --win: #22c55e;
+  --win-text: #4ade80;
+  --win-tint: rgba(34, 197, 94, 0.13);
+  --loss: #ef4444;
+  --loss-text: #f87171;
+  --loss-tint: rgba(239, 68, 68, 0.12);
+  --warn-text: #fbbf24;
+  --warn-tint: rgba(251, 191, 36, 0.13);
+  --wait-tint: rgba(230, 236, 247, 0.08);
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 32px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.45);
 }
 
 /* ---------- Base ---------- */
@@ -967,6 +969,10 @@ main {
 /* ---------- Tableaux ---------- */
 .table-scroll { overflow-x: auto; }
 
+/* les cartes en grille ne doivent jamais s'élargir au-delà du viewport :
+   le tableau défile à l'intérieur (min-width:0 casse le min-content du grid) */
+.history-grid > .card, .mine-grid > .card, .guard-grid > .card { min-width: 0; }
+
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 
 th {
@@ -1184,6 +1190,71 @@ td.num.neg { color: var(--loss-text); font-weight: 700; }
   }
   .bnav-btn[aria-current="true"] { color: var(--ink); }
   .bnav-btn[aria-current="true"] .icon { color: var(--accent); }
+}
+
+/* ---------- Données en mono (signature terminal) ---------- */
+.edition-line, .kpi .value, .market-tile .value, .delta, .ticket-meta .v,
+.stub-amount, .stub-extra .v, .pos-nums .v, .pos-scale, .guard-line .v,
+td.num, .cell-range, .pnl-pct, .chart-tooltip .tt-val, .chart-tooltip .tt-date,
+.ticker-item {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* le mono est plus large : tailles compensées */
+.kpi .value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.kpi.hero .value { font-size: 40px; }
+.stub-amount { font-size: 22px; font-weight: 700; }
+.chart-holder .axis-text, .chart-holder .end-label { font-family: var(--font-mono); }
+.chart-holder .end-label { font-size: 12px; }
+.chart-tooltip .tt-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  margin: 2px 0 0 22px;
+}
+
+/* ---------- Bandeau ticker des marchés ---------- */
+.ticker { overflow: hidden; border-top: 1px solid var(--hairline); }
+.ticker[hidden] { display: none; }
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll var(--ticker-dur, 42s) linear infinite;
+}
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker-set { display: flex; align-items: baseline; gap: 30px; padding: 7px 15px; flex: none; }
+.ticker-item { display: inline-flex; align-items: baseline; gap: 8px; font-size: 12.5px; white-space: nowrap; }
+.ticker-item .t-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ticker-item .t-val { font-weight: 600; color: var(--ink); }
+.ticker-item .delta { font-size: 12px; }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+/* ---------- Badge « en direct » ---------- */
+.badge-demo.is-live { color: var(--win-text); background: var(--win-tint); }
+.badge-demo.is-live::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--win);
+  margin-right: 7px;
+  animation: live-pulse 2.6s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
 
 /* ---------- Accessibilité ---------- */
