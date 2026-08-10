@@ -859,7 +859,8 @@
         const tdR = document.createElement("td");
         tdR.appendChild(resultChip(b.status));
         tr.appendChild(tdR);
-        tr.appendChild(tdNum(b.status === "pending" ? null : betProfit(b)));
+        /* Mise suggérée nulle (secours à EV négative) : pas de profit à afficher. */
+        tr.appendChild(tdNum(b.status === "pending" || betStake(b) <= 0 ? null : betProfit(b)));
         tbb.appendChild(tr);
       });
     tb.appendChild(tbb);
